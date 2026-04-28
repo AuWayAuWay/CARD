@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎁 生日兑换券 - 祝中贾生日快乐</title>
+    <style>
+        :root {
+            --card-cream: #fffef9;
+            --gold: #d4a574;
+            --gold-light: #e8cfa0;
+            --pink-soft: #f8c8d8;
+            --pink-bright: #f097b4;
+            --text-dark: #4a3228;
+            --text-warm: #6b4d3c;
+            --shadow-card: 0 8px 40px rgba(160, 120, 100, 0.35);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #fdf3eb;
+            font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* ---------- 照片墙背景 ---------- */
+        .photo-wall {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 10px;
+            padding: 15px;
+            pointer-events: none;
+            opacity: 0.8;
+            filter: brightness(1.1) saturate(1.1);
+            /* 桌面端椭圆遮罩 */
+            -webkit-mask-image: radial-gradient(ellipse 28% 28% at 50% 50%, transparent 25%, black 100%);
+            mask-image: radial-gradient(ellipse 28% 28% at 50% 50%, transparent 25%, black 100%);
+        }
+
+        .photo-wall img {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.15);
+            transition: transform 0.3s ease;
+            transform: rotate(var(--rot, 0deg)) translate(var(--tx, 0px), var(--ty, 0px));
+            border: 3px solid white;
+            background-color: #fff;
+        }
+
+        .photo-wall img:nth-child(odd) { --rot: -2deg; --tx: -3px; --ty: 2px; }
+        .photo-wall img:nth-child(even) { --rot: 3deg; --tx: 4px; --ty: -2px; }
+        .photo-wall img:nth-child(3n) { --rot: -1.5deg; --tx: -5px; --ty: -1px; }
+        .photo-wall img:nth-child(5n+2) { --rot: 2.5deg; --tx: 2px; --ty: 3px; }
+
+        /* ---------- 动态表情边框 ---------- */
+        .emoji-border-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .border-emoji {
+            position: absolute;
+            font-size: 22px;
+            transform: translate(-50%, -50%);
+            animation: emojiPulse 2s ease-in-out infinite;
+            filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+            opacity: 0.85;
+        }
+
+        @keyframes emojiPulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+            50% { transform: translate(-50%, -50%) scale(1.35); opacity: 1; }
+        }
+
+        /* ---------- 飘落粒子 ---------- */
+        .particles-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .particle {
+            position: absolute;
+            top: -10%;
+            font-size: 24px;
+            animation: fall linear infinite;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 4px rgba(255,255,255,0.6));
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0.9; }
+            85% { opacity: 0.7; }
+            100% { transform: translateY(110vh) translateX(var(--drift)) rotate(var(--spin)); opacity: 0.2; }
+        }
+
+        /* ---------- 主容器 ---------- */
+        .main-wrapper {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            max-width: 950px;
+            width: 100%;
+        }
+
+        .character-container {
+            flex-shrink: 0;
+            filter: drop-shadow(0 6px 18px rgba(150,120,100,0.4));
+            animation: characterBounce 3s ease-in-out infinite;
+            z-index: 3;
+        }
+        .character-container.bear { animation-delay: 0s; }
+        .character-container.bunny { animation-delay: 0.6s; }
+        @keyframes characterBounce {
+            0%,100% { transform: translateY(0); }
+            15% { transform: translateY(-14px); }
+            30% { transform: translateY(0); }
+            45% { transform: translateY(-6px); }
+            60% { transform: translateY(0); }
+            80% { transform: translateY(-3px); }
+        }
+
+        .voucher-card-outer {
+            background: var(--card-cream);
+            border-radius: 28px;
+            padding: 10px;
+            box-shadow: var(--shadow-card);
+            border: 4px solid var(--gold);
+            outline: 3px dashed var(--gold-light);
+            outline-offset: 6px;
+            max-width: 520px;
+            width: 100%;
+        }
+        .voucher-card-inner {
+            border-radius: 20px;
+            padding: 6px;
+            background: repeating-linear-gradient(45deg,
+                var(--gold-light) 0px, var(--gold-light) 3px,
+                transparent 3px, transparent 8px,
+                var(--pink-soft) 8px, var(--pink-soft) 11px,
+                transparent 11px, transparent 16px);
+        }
+        .voucher-body {
+            background: var(--card-cream);
+            border-radius: 16px;
+            padding: 28px 24px 22px;
+            text-align: center;
+            border: 2.5px solid var(--gold-light);
+            background-image: radial-gradient(ellipse at 15% 20%, rgba(248,200,216,0.2) 0%, transparent 55%),
+                              radial-gradient(ellipse at 82% 75%, rgba(232,207,160,0.25) 0%, transparent 55%);
+            overflow: hidden;
+        }
+
+        .ribbon-bow {
+            position: absolute;
+            top: -38px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            filter: drop-shadow(0 4px 8px rgba(180,120,100,0.4));
+        }
+        .voucher-title { font-size: 2rem; font-weight: 700; color: #c4785a; letter-spacing: 4px; margin: 12px 0 8px; font-family: 'STKaiti','KaiTi','PingFang SC',serif; }
+        .main-message { font-size: 1.35rem; font-weight: 600; color: var(--text-dark); letter-spacing: 1.5px; line-height: 1.7; }
+        .highlight-name { background: linear-gradient(180deg, transparent 55%, rgba(248,200,216,0.5) 55%); padding: 0 4px; color: #c4546e; }
+        .highlight-age { color: #d4785c; font-weight: 700; background: linear-gradient(180deg, transparent 50%, rgba(255,200,150,0.45) 50%); padding: 0 3px; }
+        .voucher-detail-box { display: inline-block; background: #fffdf8; border: 2px dashed var(--gold); border-radius: 14px; padding: 14px 22px; margin: 12px 0 8px; box-shadow: 0 2px 10px rgba(180,140,110,0.15); }
+        .detail-content { font-size: 1.2rem; font-weight: 700; color: #c4785a; letter-spacing: 2px; }
+        .closing-message { font-size: 1.05rem; color: var(--text-warm); letter-spacing: 1.5px; margin-top: 10px; }
+        .heart-pulse { color: #e8586c; animation: heartBeat 1s ease-in-out infinite; }
+        @keyframes heartBeat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.3); } }
+        .seal-stamp {
+            position: absolute; bottom: 14px; right: 18px; width: 70px; height: 70px;
+            background: radial-gradient(circle, rgba(220,100,120,0.85) 0%, rgba(200,70,90,0.9) 100%);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transform: rotate(-16deg); border: 3px dashed rgba(255,255,255,0.7);
+            box-shadow: 0 3px 12px rgba(180,80,100,0.35); color: #fff; font-weight: bold;
+            font-size: 13px; letter-spacing: 2px; text-align: center; line-height: 1.3; pointer-events: none;
+        }
+
+        @media (max-width: 750px) {
+            .main-wrapper { flex-direction: column; }
+            .voucher-card-outer { max-width: 95vw; }
+            .photo-wall {
+                grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+                gap: 6px;
+                -webkit-mask-image: radial-gradient(ellipse 24% 24% at 50% 50%, transparent 21%, black 100%);
+                mask-image: radial-gradient(ellipse 24% 24% at 50% 50%, transparent 21%, black 100%);
+            }
+            .particle { font-size: 18px; }
+            .border-emoji { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="photo-wall" id="photoWall"></div>
+
+    <!-- 动态表情边框容器 -->
+    <div class="emoji-border-container" id="emojiBorder"></div>
+
+    <div class="particles-container" id="particlesContainer"></div>
+
+    <div class="main-wrapper">
+        <div class="character-container bear">
+            <img src="bear.png" alt="小熊" style="width:140px; height:auto;" onerror="this.style.display='none'">
+        </div>
+
+        <div class="voucher-card-outer">
+            <div class="voucher-card-inner">
+                <div class="voucher-body">
+                    <div class="ribbon-bow">
+                        <svg width="80" height="55" viewBox="0 0 80 55">
+                            <ellipse cx="24" cy="30" rx="22" ry="18" fill="#f097b4" transform="rotate(-25,24,30)"/>
+                            <ellipse cx="56" cy="30" rx="22" ry="18" fill="#f097b4" transform="rotate(25,56,30)"/>
+                            <circle cx="40" cy="28" r="9" fill="#e07a9e"/>
+                        </svg>
+                    </div>
+                    <div class="voucher-title">🌟 兑换券 🌟</div>
+                    <p class="main-message">
+                        祝<span class="highlight-name">中登小贾</span><span class="highlight-age">3X岁</span>生日快乐🎂
+                    </p>
+                    <div class="voucher-detail-box">
+                        <div class="detail-content">💻 Mac Mini 等值兑换券</div>
+                        <span style="display:inline-block;background:#fef0e8;color:#c4785a;font-size:0.75rem;padding:3px 10px;border-radius:20px;margin-top:5px;">⏰ 不限期限</span>
+                    </div>
+                    <p class="closing-message">
+                        新的一岁，继续当咱家<span class="heart-pulse">❤️</span>顶梁柱吧！
+                    </p>
+                    <div class="seal-stamp">已<br>认证</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="character-container bunny">
+            <img src="bunny.png" alt="小兔子" style="width:140px; height:auto;" onerror="this.style.display='none'">
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 照片墙 ----------
+            const photoWall = document.getElementById('photoWall');
+            const photoFiles = [
+                'photo1.jpg','photo2.jpg','photo3.jpg','photo4.jpg','photo5.jpg',
+                'photo6.jpg','photo7.jpg','photo8.jpg','photo9.jpg','photo10.jpg',
+                'photo11.jpg','photo12.jpg','photo13.jpg','photo14.jpg','photo15.jpg'
+            ];
+            photoFiles.forEach(file => {
+                const img = document.createElement('img');
+                img.src = 'photos/' + file;
+                img.alt = '照片墙';
+                img.loading = 'lazy';
+                img.onerror = function() { this.style.display = 'none'; };
+                photoWall.appendChild(img);
+            });
+
+            // ---------- 飘落粒子 ----------
+            const particlesContainer = document.getElementById('particlesContainer');
+            const emojis = ['❄️','💗','💖','🐰','🐻','✨','🌸','🎀','🫧','🌟'];
+            for (let i = 0; i < 35; i++) {
+                const span = document.createElement('span');
+                span.className = 'particle';
+                span.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                span.style.left = Math.random() * 100 + '%';
+                const duration = 8 + Math.random() * 7;
+                span.style.animationDuration = duration + 's';
+                span.style.animationDelay = Math.random() * duration + 's';
+                span.style.setProperty('--drift', (Math.random() - 0.5) * 120 + 'px');
+                span.style.setProperty('--spin', Math.random() * 360 + 'deg');
+                span.style.fontSize = (18 + Math.random() * 14) + 'px';
+                particlesContainer.appendChild(span);
+            }
+
+            // ---------- 动态表情边框 ----------
+            const borderContainer = document.getElementById('emojiBorder');
+            // 与桌面端遮罩参数同步：椭圆半径 28%，透明区域从 25% 开始（实际边缘位置是 28% 处）
+            const DESKTOP_RADIUS_X = 0.28; // 相对于宽度的比例
+            const DESKTOP_RADIUS_Y = 0.28; // 相对于高度的比例
+            // 移动端参数
+            const MOBILE_RADIUS_X = 0.24;
+            const MOBILE_RADIUS_Y = 0.24;
+            const BORDER_EMOJI_LIST = ['✨','💖','💫','💝','🫧','💎','⭐','💕','🍭','❤️'];
+            const EMOJI_COUNT = 40; // 表情数量，越多越密
+
+            // 创建表情元素
+            const borderEmojis = [];
+            for (let i = 0; i < EMOJI_COUNT; i++) {
+                const span = document.createElement('span');
+                span.className = 'border-emoji';
+                span.textContent = BORDER_EMOJI_LIST[i % BORDER_EMOJI_LIST.length];
+                // 随机延迟，让呼吸效果错落有致
+                span.style.animationDelay = (Math.random() * 2).toFixed(2) + 's';
+                borderContainer.appendChild(span);
+                borderEmojis.push(span);
+            }
+
+            // 更新边框位置（根据窗口大小和当前遮罩参数）
+            function updateBorderPosition() {
+                const isMobile = window.innerWidth <= 750;
+                const radiusX = (isMobile ? MOBILE_RADIUS_X : DESKTOP_RADIUS_X) * window.innerWidth;
+                const radiusY = (isMobile ? MOBILE_RADIUS_Y : DESKTOP_RADIUS_Y) * window.innerHeight;
+                const centerX = window.innerWidth / 2;
+                const centerY = window.innerHeight / 2;
+
+                borderEmojis.forEach((emoji, index) => {
+                    const angle = (index / EMOJI_COUNT) * 2 * Math.PI;
+                    const x = centerX + radiusX * Math.cos(angle);
+                    const y = centerY + radiusY * Math.sin(angle);
+                    emoji.style.left = x + 'px';
+                    emoji.style.top = y + 'px';
+                });
+            }
+
+            // 初始执行，并在窗口大小改变时重新计算
+            updateBorderPosition();
+            window.addEventListener('resize', updateBorderPosition);
+        })();
+    </script>
+</body>
+</html>
